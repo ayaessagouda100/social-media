@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme{
+    --font-poppins : "Poppins", sans-serif;
+    --font-head :"Dancing Script", cursive;
+}
+.dark-input{
+    @apply shadow-xs dark:bg-gray-700 dark:border-gray-700 dark:placeholder:text-white bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5
+}
+
