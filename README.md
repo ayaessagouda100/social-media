@@ -1,12 +1,59 @@
-# React + Vite
+# Chatify 📱
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Chatify is a modern social media application built with React and Vite. Users can create posts, interact with content, manage their profiles, and receive notifications through a responsive and user-friendly interface.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+* User Authentication (Register & Login)
+* Profile Management
+* Change Password
+* Create, Edit, and Delete Posts
+* Upload Images
+* Like, Bookmark, and Share Posts
+* Inline Comments and Replies
+* Notifications Page
+* Responsive Design
+* Toast Notifications and Error Handling
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* React 19
+* Vite
+* React Router DOM
+* Axios
+* React Hook Form
+* Zod
+* React Hot Toast
+* Tailwind CSS
+
+## 🔄 API Migration
+
+The project was migrated from the deprecated:
+
+```text
+linked-posts.routemisr.com
+```
+
+to:
+
+```text
+route-posts.routemisr.com
+```
+
+using a centralized Axios instance with Bearer Authentication.
+
+## 🌐 Live Demo
+
+https://social-media-alpha-six.vercel.app/
+
+## 📦 Installation
+
+```bash
+git clone https://github.com/ayaessagouda100/social-media.git
+
+cd social-media
+
+npm install
+
+npm run dev
+```
