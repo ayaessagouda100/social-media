@@ -15,9 +15,9 @@ export default function Layout() {
         }
     }
     return (
-        <main className={`${mode == 'dark' && 'dark'} bg-gray-200`}>
+        <main className={`${mode === 'dark' ? 'dark' : ''} page-bg min-h-screen flex flex-col justify-between`}>
             <Navbar mode={mode} changeMode={changeMode} />
-            <div className=' mx-auto'>
+            <div className="flex-grow">
                 <Outlet />
             </div>
             <Footer />

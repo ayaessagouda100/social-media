@@ -13,6 +13,8 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import { ProtectedRouting } from './ProtectedRouting/ProtectedRouting';
 import EditProfile from './EditProfile/EditProfile';
 import PostsDetails from './PostsDetails/PostsDetails';
+import Notifications from './Notifications/Notifications';
+import ChangePassword from './ChangePassword/ChangePassword';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 
@@ -25,6 +27,8 @@ function App() {
         { index: true, element: <ProtectedRouting><Home /></ProtectedRouting> },
         { path: 'editprofile', element: <ProtectedRouting><EditProfile /></ProtectedRouting> },
         { path: 'postsdetails/:id', element: <ProtectedRouting><PostsDetails /></ProtectedRouting> },
+        { path: 'notifications', element: <ProtectedRouting><Notifications /></ProtectedRouting> },
+        { path: 'change-password', element: <ProtectedRouting><ChangePassword /></ProtectedRouting> },
         { path: 'login', element: <Login /> },
         { path: 'register', element: <Register /> },
         { path: '*', element: <Notfound /> }

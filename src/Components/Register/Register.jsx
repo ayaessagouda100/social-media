@@ -1,145 +1,221 @@
 import React from 'react'
 import img from "../../assets/copyPngtree—gradient wave curve material_5614319.png"
 import { useForm } from 'react-hook-form'
-import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod'
 import toast from 'react-hot-toast'
-
-
+import api from '../../services/api'
 
 const schema = z.object({
-  name: z.string().nonempty('name is required').min(3, 'min 3 letters').max(15, 'max 15 letters'),
-  email: z.string().nonempty('email is required').email('invalid email address'),
-  password: z.string().nonempty('password is required').regex(/^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/, 'Password must include at least 1 letter, 1 number, 1 special character, and 1 uppercase letter'),
-  rePassword: z.string().nonempty('rePassword is required'),
-  gender: z.string().regex(/^(male|female)$/i, 'gender invalid').nonempty('gender is required'),
+  name: z.string().nonempty('Name is required').min(3, 'Minimum 3 characters').max(15, 'Maximum 15 characters'),
+  email: z.string().nonempty('Email is required').email('Invalid email address'),
+  password: z.string().nonempty('Password is required').regex(/^(?=.*[A-Za-z])(?=.*[0-9]).{6,}$/, 'Password must be at least 6 characters and contain at least 1 letter and 1 number'),
+  rePassword: z.string().nonempty('Please confirm your password'),
+  gender: z.string().regex(/^(male|female)$/i, 'Gender is invalid').nonempty('Gender is required'),
   dateOfBirth: z.coerce.date().refine((value) => {
     let nowDate = new Date().getFullYear()
     let dateOfBirth = value.getFullYear()
     return (nowDate - dateOfBirth) >= 15
-  }, 'age must be < 15'),
-
-}).refine((data) => data.password == data.rePassword, {
-  message: 'password not matching',
+  }, 'You must be at least 15 years old'),
+}).refine((data) => data.password === data.rePassword, {
+  message: 'Passwords do not match',
   path: ['rePassword']
 })
 
-
 export default function Register() {
   let navigate = useNavigate()
-  let { register, handleSubmit, formState: { errors ,touchedFields } } = useForm({
+  let { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema)
-
   })
+
   async function handleRegister(data) {
-    let response = await axios.post("https://linked-posts.routemisr.com/users/signup", data).catch((err) => {
-      toast.error(err.response.data.error)
-    })
-    if (response?.data?.message == "success") {
-      toast.success('account created')
-      navigate("/login")
+    try {
+      let response = await api.post('/users/signup', data)
+      if (response?.data?.success || response?.data?.message === 'success' || response?.data?.message === 'account created') {
+        toast.success('Account created successfully! Please login.')
+        navigate('/login')
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.response?.data?.error || 'Registration failed')
     }
   }
+
   return (
-    <>
-      <div className="pt-10 flex flex-col lg:flex-row justify-center dark:bg-gray-800 items-center min-h-screen gap-x-10 px-5">
-        <div className="w-1/3 flex flex-column flex-wrap justify-center">
-          <h1 className='text-center font-head pt-30 lg:pt-0 text-3xl md:text-7xl dark:text-white text-violet-400 mb-5'>Welcome</h1>
-          <img src={img} alt="img" className="w-3/4" />
+    <div className="min-h-screen flex items-center justify-center pt-20 pb-12 px-4 sm:px-6 lg:px-8 page-bg transition-colors duration-300">
+      <div className="max-w-4xl w-full glass rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row items-stretch animate-fade-in-up">
+        
+        {/* Left column - Visual banner */}
+        <div className="w-full md:w-1/2 auth-gradient p-8 md:p-12 flex flex-col justify-center items-center text-white text-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-black/10 backdrop-blur-[1px] z-0" />
+          <div className="relative z-10 flex flex-col items-center">
+            <h1 className="font-poppins font-bold text-4xl lg:text-5xl mb-4 tracking-tight drop-shadow-md">
+              Join Chatify
+            </h1>
+            <p className="text-violet-100 max-w-sm text-sm lg:text-base mb-8 font-light">
+              Connect with friends, share your thoughts, and stay updated with the latest moments around the world.
+            </p>
+            <img src={img} alt="decorative vector" className="w-2/3 md:w-3/4 max-w-xs animate-pulse opacity-90 transition-transform duration-500 hover:scale-105" />
+          </div>
         </div>
-        <form onSubmit={handleSubmit(handleRegister)} className="max-w-sm w-1/2 dark:text-white pt-5 md:pt-16">
-          <div className="mb-5">
-            <input
-              {...register("name")}
-              type="text"
-              className="dark-input"
-              placeholder="Enter Your Name"
-            />
-            {errors.name  && touchedFields.name? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.name.message}
-            </p>:''}
+
+        {/* Right column - Registration form */}
+        <div className="w-full md:w-1/2 p-8 sm:p-10 flex flex-col justify-center bg-white/40 dark:bg-transparent">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white font-poppins">
+              Create an Account
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Fill in your details below to get started.
+            </p>
           </div>
 
-          <div className="mb-5">
-            <input
-              {...register("email")}
-              type="email"
-              className="dark-input"
-              placeholder="Enter Your Email"
-            />
-            {errors.email && touchedFields.email? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.email.message}
-            </p>:''}
-          </div>
-          <div className="mb-5">
-            <input
-              {...register("password")}
-              type="password"
-              className="dark-input"
-              placeholder="Enter Your Password"
-            />
-            {errors.password && touchedFields.password? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.password.message}
-            </p>:''}
-          </div>
-          <div className="mb-5">
-            <input
-              {...register("rePassword")}
-              type="password"
-              className="dark-input"
-              placeholder="Repeat Your Password"
-            />
-            {errors.rePassword && touchedFields.rePassword? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.rePassword.message}
-            </p>:''}
-          </div>
-          <div className="mb-5">
-            <input
-              {...register("dateOfBirth")}
-              type="date"
-              className="dark-input dark:text-white"
-              placeholder="Date of birth"
-            />
-            {errors.dateOfBirth && touchedFields.dateOfBirth? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.dateOfBirth.message}
-            </p>:''}
-          </div>
-          <div className='flex items-baseline gap-4'>
-            <div className="flex items-center mb-4">
-              <input {...register("gender")} value='male' id="radioMale" type="radio" name='gender' defaultChecked className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
-              <label htmlFor="radioMale" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-400">Male</label>
-            </div>
-            <div className="flex items-center">
-              <input {...register("gender")} value='female' id="radioFemale" type="radio" name='gender' className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
-              <label htmlFor="radioFemale" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-400">Female</label>
-            </div>
-            {errors.gender && touchedFields.gender? <p className="p-2 pt-0 m-2 text-sm text-red-800  dark:bg-gray-800 dark:text-red-400">
-              {errors.gender.message}
-            </p>:''}
-          </div>
-          <div className="flex items-start mb-5">
-            <div className="flex items-center h-5">
+          <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
+            
+            {/* Name */}
+            <div>
               <input
-                id="terms"
-                type="checkbox"
-                className="w-4 h-4 border border-gray-300 rounded-sm bg-gray-50 focus:ring-3 focus:ring-violet-300"
+                {...register("name")}
+                type="text"
+                className="input-field"
+                placeholder="Full Name"
               />
+              {errors.name && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
-            <label htmlFor="terms" className="ms-2 text-sm font-medium dark:text-white text-gray-900">
-              I agree with the <a href="#" className="text-violet-600 hover:underline">terms and conditions</a>
-            </label>
-          </div>
-          <button
-            type="submit"
-            className="text-white bg-violet-500 hover:bg-violet-700 focus:ring-4 focus:outline-none focus:ring-violet-300 font-medium rounded-lg text-sm px-5 mb-5 py-2.5 text-center"
-          >
-            Register new account
-          </button>
-        </form>
-      </div>
-    </>
 
+            {/* Email */}
+            <div>
+              <input
+                {...register("email")}
+                type="email"
+                className="input-field"
+                placeholder="Email Address"
+              />
+              {errors.email && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div>
+              <input
+                {...register("password")}
+                type="password"
+                className="input-field"
+                placeholder="Password"
+              />
+              {errors.password && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Repeat Password */}
+            <div>
+              <input
+                {...register("rePassword")}
+                type="password"
+                className="input-field"
+                placeholder="Confirm Password"
+              />
+              {errors.rePassword && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.rePassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Date of Birth */}
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1 pl-1">
+                Date of Birth
+              </label>
+              <input
+                {...register("dateOfBirth")}
+                type="date"
+                className="input-field"
+              />
+              {errors.dateOfBirth && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.dateOfBirth.message}
+                </p>
+              )}
+            </div>
+
+            {/* Gender */}
+            <div className="py-1">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 pl-1">
+                Gender
+              </label>
+              <div className="flex gap-6 items-center">
+                <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-gray-300">
+                  <input
+                    {...register("gender")}
+                    value="male"
+                    type="radio"
+                    className="w-4 h-4 text-violet-600 border-gray-300 focus:ring-violet-500 dark:bg-gray-700 dark:border-gray-600"
+                    defaultChecked
+                  />
+                  <span>Male</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-gray-300">
+                  <input
+                    {...register("gender")}
+                    value="female"
+                    type="radio"
+                    className="w-4 h-4 text-violet-600 border-gray-300 focus:ring-violet-500 dark:bg-gray-700 dark:border-gray-600"
+                  />
+                  <span>Female</span>
+                </label>
+              </div>
+              {errors.gender && (
+                <p className="text-xs text-red-500 mt-1 pl-2 font-medium">
+                  {errors.gender.message}
+                </p>
+              )}
+            </div>
+
+            {/* Terms and Conditions */}
+            <div className="flex items-start">
+              <div className="flex items-center h-5">
+                <input
+                  id="terms"
+                  type="checkbox"
+                  required
+                  className="w-4 h-4 rounded text-violet-600 border-gray-300 focus:ring-violet-500"
+                />
+              </div>
+              <label htmlFor="terms" className="ml-2 text-xs text-gray-600 dark:text-gray-400">
+                I agree to the <a href="#" className="text-violet-500 hover:underline font-semibold">Terms and Conditions</a>
+              </label>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full btn-gradient py-3 rounded-xl font-semibold text-sm transition-all focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 mt-4"
+            >
+              Sign Up
+            </button>
+          </form>
+
+          {/* Already have an account */}
+          <p className="text-sm text-center text-gray-600 dark:text-gray-400 mt-6">
+            Already have an account?{' '}
+            <Link to="/login" className="text-violet-500 hover:underline font-semibold">
+              Log In
+            </Link>
+          </p>
+        </div>
+
+      </div>
+    </div>
   )
 }
